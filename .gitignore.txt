@@ -1,0 +1,130 @@
+##############################
+#       .NET BUILD OUTPUT    #
+##############################
+
+bin/
+obj/
+out/
+Release/
+Debug/
+*.dll
+*.exe
+*.pdb
+*.mdb
+*.cache
+*.tmp
+*.log
+
+##############################
+#      SERILOG LOG FILES     #
+##############################
+
+logs/
+**/logs/
+*.log
+*.json.log
+
+D:/Frameworks/TestAutomationFrameworkWithPlayWrith/TestAutomationFrameworkWithPlayWrith/bin/Debug/net8.0/logs/
+
+##############################
+#       ALLURE ARTIFACTS     #
+##############################
+
+# Allure results (JSON)
+allure-results/
+**/allure-results/
+
+# Allure static reports
+allure-report/
+**/allure-report/
+
+# Allure history
+allure-history/
+**/allure-history/
+
+# Allure attachments (скриншоты, видео, файлы шагов)
+**/allure-results/*.png
+**/allure-results/*.jpg
+**/allure-results/*.jpeg
+**/allure-results/*.gif
+**/allure-results/*.webp
+**/allure-results/*.mp4
+**/allure-results/*.json
+
+##############################
+#      TEST SCREENSHOTS      #
+##############################
+
+screenshots/
+**/screenshots/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+
+**/Pages/**/*.png
+**/Pages/**/*.jpg
+
+##############################
+#           Rider            #
+##############################
+
+.idea/
+*.sln.iml
+
+##############################
+#        Visual Studio       #
+##############################
+
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+##############################
+#         VS Code            #
+##############################
+
+.vscode/
+
+##############################
+#       NuGet / Packages     #
+##############################
+
+*.nupkg
+packages/
+.nuget/
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+##############################
+#       DOTNET CLI           #
+##############################
+
+*.deps.json
+*.runtimeconfig.json
+*.lock.json
+
+##############################
+#   System / Temp / Cache    #
+##############################
+
+*.tmp
+*.temp
+*.cache
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.DS_Store
+
+##############################
+#   Rider static analysis    #
+##############################
+
+.idea/
+*.DotSettings.user
