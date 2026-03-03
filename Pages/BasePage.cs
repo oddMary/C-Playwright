@@ -1,14 +1,16 @@
 ﻿using Microsoft.Playwright;
-using Microsoft.Playwright.NUnit;
 using Serilog;
 using TestAutomationFrameworkWithPlayWright.Core.Config;
+using TestAutomationFrameworkWithPlayWright.Core.Constants;
 using TestAutomationFrameworkWithPlayWright.Core.Controls;
 
 namespace TestAutomationFrameworkWithPlayWright.Pages
 {
-    public class BasePage : PageTest
+    public class BasePage
     {
         protected readonly IPage _page;
+
+        protected string ExpectedUrlPart { get; }
 
         protected BasePage(IPage page)
         {
@@ -17,13 +19,20 @@ namespace TestAutomationFrameworkWithPlayWright.Pages
 
         private Link FlightBookingPageLink => new Link(_page.Locator("li a[href*='flight']"));
 
-        public void OpenAutomationTestingPracticeHubPage()
+        public async Task EnsureOnPageAsync()
+        {
+            // Ждём URL с маской: ** — это «что угодно до/после»
+            await _page.WaitForURLAsync("**/flight*",
+                new PageWaitForURLOptions { });
+        }
+
+        public async Task OpenAutomationTestingPracticeHubPage()
         {
             Log.Information("Navigate To BaseUrl: {Url}", TestConfig.CurrentSetting.BaseUrl);
 
             try
             {
-                _page.GotoAsync(TestConfig.CurrentSetting.BaseUrl);
+                await _page.GotoAsync(TestConfig.CurrentSetting.BaseUrl);
             }
             catch (Exception ex)
             {
@@ -35,7 +44,7 @@ namespace TestAutomationFrameworkWithPlayWright.Pages
         public async Task<FlightBookingPage> GoToFlightBookingPageAsync()
         {
             Log.Information("GoToFlightBookingPage: opening hub page...");
-            OpenAutomationTestingPracticeHubPage();
+            await OpenAutomationTestingPracticeHubPage();
 
             try
             {
@@ -47,6 +56,7 @@ namespace TestAutomationFrameworkWithPlayWright.Pages
                 throw;
             }
 
+            await _page.WaitForURLAsync(TestConstants.FLIGHT_BOOKING_URL_PART, new PageWaitForURLOptions { Timeout = 10000 });
             return new FlightBookingPage(_page);
         }
     }

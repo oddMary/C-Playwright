@@ -84,7 +84,7 @@ namespace TestAutomationFrameworkWithPlayWright.Pages
             return this;
         }
       
-        public async Task<List<LabelControl>> GetListOfAwailableFlights() => 
+        public async Task<List<LabelControl>> GetListOfAvailableFlights() => 
             await ResultCards.GetListAsync();
 
         public async Task<List<LabelControl>> GetDepartureFlightsDateTextInfo() =>
@@ -105,8 +105,18 @@ namespace TestAutomationFrameworkWithPlayWright.Pages
         public async Task<string?> GetDepartureDateRequiredErrorMessage() =>
             await DepartureDateRequiredErrorMessage.GetText();
 
-
         public async Task<string?> GetReturnDateRequiredErrorMessage() =>
             await ReturnDateRequiredErrorMessage.GetText();
+
+        public async Task SelectFirstFlightAsync()
+        {
+            var list = await GetListOfAvailableFlights();
+            if (list is null || list.Count == 0)
+            {
+                throw new InvalidOperationException("No flights available to select the first flight.");
+            }
+
+            await list.First().Click();
+        }
     }
 };

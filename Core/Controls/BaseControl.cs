@@ -6,22 +6,25 @@ namespace TestAutomationFrameworkWithPlayWright.Core.Controls
     public class BaseControl 
     {
         protected readonly ILocator _locator;
-        internal ILocator Locator => _locator;
+        protected ILocator Locator => _locator;
 
         public BaseControl(ILocator locator) => _locator = locator;
 
         public async Task Click()
         {
+            Log.Debug($"Click => {_locator}");
             await _locator.ClickAsync();
         }
 
         public async Task FillText(string text)
         {
+            Log.Debug($"FillText => {_locator}");
             await _locator.FillAsync(text);
         }
 
         public async Task<string?> GetText()
         {
+            Log.Debug($"GetText => {_locator}");
             var text = await _locator.InnerTextAsync();
             return text?.Trim() ?? string.Empty;
         }

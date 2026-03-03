@@ -11,7 +11,6 @@ namespace TestAutomationFrameworkWithPlayWright.Pages
         private TextInput ExpiryDate => new TextInput(_page.Locator("#expiryDate"));
         private TextInput CVV => new TextInput(_page.Locator("#cvv"));
         private Button SubmitPaymentButton => new Button(_page.Locator("div.modal-body button"));
-
         private ILocator PaymentModalWindow => _page.Locator(".modal-header");
 
         public async Task<bool> PaymentModalWindowAppearedAsync()

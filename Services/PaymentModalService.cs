@@ -6,11 +6,6 @@ namespace TestAutomationFrameworkWithPlayWright.Services
     {
         public PaymentModalService() {}
 
-        public async Task<bool> IsPaymentModalPresentedAsync(PaymentModal paymentModal)
-        {
-            return await paymentModal.PaymentModalWindowAppearedAsync();
-        }
-
         public async Task<FlightBookingPage> CompleteBookingWithValidDataAsync(PaymentModal payment, string cardNumber, string expiryMmYy, string cvv)
         {
             await payment.EnterCardAsync(cardNumber, expiryMmYy, cvv);

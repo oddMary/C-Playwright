@@ -9,7 +9,7 @@ namespace TestAutomationFrameworkWithPlayWright.Core.Constants
 
         public const string DEFAULT_URL = "https://testerbud.com/practice-page-selection";
         public const string DEFAULT_BROWSER = "chrome";
-        public const string SCREENSHOTS_PATH = "\"Artifacts\\\\Screenshots\";";
+        public const string SCREENSHOTS_PATH = @"Artifacts\Screenshots";
         public const string LOG_PATH = "logs/test.log";
         public const string JSON_FILE_NAME = "appsettings.json";
         public const string DATE_FORMAT = "yyyy-MM-dd";
@@ -22,7 +22,9 @@ namespace TestAutomationFrameworkWithPlayWright.Core.Constants
 
         public const string SCREENSHOT_DATE_FORMAT = "yyyy-MM-dd";
         public const string SCREENSHOT_TIME_FORMAT = "HHmmssfff";
-        public const string IMG_FORMAT = "png";
+        public const string PNG_FORMAT = "png";
+
+        public const string FLIGHT_BOOKING_URL_PART = "**/flight*";
 
         #region Error test messages
         public const string NO_AWAILABLE_FLIGHTS = "Expected available flights, but none were found.";
@@ -43,6 +45,8 @@ namespace TestAutomationFrameworkWithPlayWright.Core.Constants
         public const string PAST_DATE_OR_ERROR = "Expected validation for past date (or date error).";
         public const string RETURN_DATE_AFTER_DEPARTURE = "Return date must be after departure date.";
         public const string SAME_DERARTURE_AND_DESTINATION = "Departure and destination cities cannot be the same.";
+
+        public const string NO_FLIGHT_LIST_FOUND = "No flights list found";
         #endregion
     }
 }

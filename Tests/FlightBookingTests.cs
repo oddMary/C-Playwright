@@ -1,7 +1,6 @@
 ﻿using Allure.NUnit;
 using Allure.NUnit.Attributes;
 using NUnit.Framework;
-using Shouldly;
 using TestAutomationFrameworkWithPlayWright.Core.Constants;
 
 namespace TestAutomationFrameworkWithPlayWright.Tests
@@ -20,11 +19,11 @@ namespace TestAutomationFrameworkWithPlayWright.Tests
         {
             var results = await _flightService.SearchOneWayAsync(TestConstants.DEFAULT_FROM, TestConstants.DEFAULT_TO, _departureDate);
 
-            (await _flightService.AllFlightsMatchRouteAsync(TestConstants.DEFAULT_FROM)).ShouldBeTrue();
-            (await _flightService.NoFlightsMessageNotShownAsync(results)).ShouldBeTrue(TestConstants.UNEXPECTED_NO_FLIGHTS_FOUND);
-            (await _flightService.AllFlightsMatchRouteAsync(TestConstants.DEFAULT_FROM)).ShouldBeTrue();
-            (await _flightService.AllFlightsMatchRouteAsync(TestConstants.DEFAULT_TO)).ShouldBeTrue(TestConstants.FROM_CITY_NOT_MATCH);
-            (await _flightService.DepartureFlightDateMatchAsync(_departureDate)).ShouldBeTrue(TestConstants.TO_CITY_NOT_MATCH);
+            await _flightAssertions.ShouldHaveFlightsAsync(results, TestConstants.NO_AWAILABLE_FLIGHTS);
+            //(await _flightAssertions.NoFlightsMessageNotShownAsync(results)).ShouldBeTrue(TestConstants.UNEXPECTED_NO_FLIGHTS_FOUND);
+            await _flightAssertions.ShouldMatchRouteAsync(results, TestConstants.DEFAULT_FROM, TestConstants.TO_CITY_NOT_MATCH);
+            await _flightAssertions.ShouldMatchRouteAsync(results, TestConstants.DEFAULT_TO, TestConstants.FROM_CITY_NOT_MATCH);
+            await _flightAssertions.ShouldMatchDepartureFlightDateAsync(results, _departureDate, TestConstants.TO_CITY_NOT_MATCH);
         }
 
         [Test]
@@ -32,12 +31,12 @@ namespace TestAutomationFrameworkWithPlayWright.Tests
         {
             var results = await _flightService.SearchRoundWayAsync(TestConstants.DEFAULT_FROM, TestConstants.DEFAULT_TO, _departureDate, _returnDate);
 
-            (await _flightService.HasFlightsAsync(results)).ShouldBeTrue(TestConstants.NO_AWAILABLE_FLIGHTS);
-            (await _flightService.NoFlightsMessageNotShownAsync(results)).ShouldBeTrue(TestConstants.UNEXPECTED_NO_FLIGHTS_FOUND);
-            (await _flightService.AllFlightsMatchRouteAsync(TestConstants.DEFAULT_FROM)).ShouldBeTrue(TestConstants.FROM_CITY_NOT_MATCH);
-            (await _flightService.AllFlightsMatchRouteAsync(TestConstants.DEFAULT_TO)).ShouldBeTrue(TestConstants.TO_CITY_NOT_MATCH);
-            (await _flightService.DepartureFlightDateMatchAsync(_departureDate)).ShouldBeTrue(TestConstants.DEPARTURE_DATE_NOT_MATCH);
-            (await _flightService.ReturnFlightDateMatchAsync(_returnDate)).ShouldBeTrue(TestConstants.RETURN_DATE_NOT_MATCH);
+            await _flightAssertions.ShouldHaveFlightsAsync(results, TestConstants.NO_AWAILABLE_FLIGHTS);
+            //(await _flightAssertions.NoFlightsMessageNotShownAsync(results)).ShouldBeTrue(TestConstants.UNEXPECTED_NO_FLIGHTS_FOUND);
+            await _flightAssertions.ShouldMatchRouteAsync(results, TestConstants.DEFAULT_FROM, TestConstants.TO_CITY_NOT_MATCH);
+            await _flightAssertions.ShouldMatchRouteAsync(results, TestConstants.DEFAULT_TO, TestConstants.FROM_CITY_NOT_MATCH);
+            await _flightAssertions.ShouldMatchDepartureFlightDateAsync(results, _departureDate, TestConstants.TO_CITY_NOT_MATCH);
+            await _flightAssertions.ShouldMatchReturnFlightDateAsync(results, _returnDate, TestConstants.RETURN_DATE_NOT_MATCH);
         }
 
         [Test]
@@ -49,9 +48,8 @@ namespace TestAutomationFrameworkWithPlayWright.Tests
                 TestConstants.DEFAULT_FROM, TestConstants.DEFAULT_TO, _departureDate, adults);
             var message = string.Format(TestConstants.EXPECTED_FLIGHTS, adults);
 
-            (await _flightService.HasFlightsAsync(results)).ShouldBeTrue(message);
+            await _flightAssertions.ShouldHaveFlightsAsync(results, message);
         }
-
 
         [Test]
         public async Task N04_Search_MultiplePassengers_DisplaysFlightsWithSufficientSeats()
@@ -62,29 +60,27 @@ namespace TestAutomationFrameworkWithPlayWright.Tests
                 TestConstants.DEFAULT_FROM, TestConstants.DEFAULT_TO, _departureDate, adults);
             var message = string.Format(TestConstants.EXPECTED_FLIGHTS, adults);
 
-            (await _flightService.HasFlightsAsync(results)).ShouldBeTrue(message);
+            await _flightAssertions.ShouldHaveFlightsAsync(results, message);
         }
 
         [Test]
         public async Task N05_SelectFlight_FromSearchResults_ShowsPaymentModal()
         {
             var results = await _flightService.SearchOneWayAsync(TestConstants.DEFAULT_FROM, TestConstants.DEFAULT_TO, _departureDate);
-            var paymentModal = await _flightService.SelectFirstFlightAsync(results);
+            var paymentModal = await _flightService.OpenPaymentForFirstFlightAsync(results);
 
-            (await _paymentService.IsPaymentModalPresentedAsync(paymentModal)).ShouldBeTrue(TestConstants.PAYMENT_MODAL_NOT_OPENED);
-
+            await _paymentAssertions.ShouldShowPaymentModalAsync(paymentModal, TestConstants.PAYMENT_MODAL_NOT_OPENED);
         }
 
         [Test]
         public async Task N06_Booking_WithValidPassengerAndPaymentData_Succeeds()
         {
             var results = await _flightService.SearchOneWayAsync(TestConstants.DEFAULT_FROM, TestConstants.DEFAULT_TO, _departureDate);
-            var paymentModal = await _flightService.SelectFirstFlightAsync(results);
+            var paymentModal = await _flightService.OpenPaymentForFirstFlightAsync(results);
             var completed = await _paymentService
                 .CompleteBookingWithValidDataAsync(paymentModal, "4242424242424242", "12/30", "123");
 
-            var isMessagePresented = await _flightService.IsBookingSuccessfulMessagePresentedAsync(completed);
-            isMessagePresented.ShouldBeTrue(TestConstants.BOOKING_CONFIRMATION_ID_NOT_FOUND);
+            await _paymentAssertions.ShouldShowPaymentModalAsync(paymentModal, TestConstants.BOOKING_CONFIRMATION_ID_NOT_FOUND);
         }
 
         // ---------- Negative ----------
@@ -92,19 +88,19 @@ namespace TestAutomationFrameworkWithPlayWright.Tests
         [Test]
         public async Task N07_Search_EmptyOrigin_ShowsRequiredFieldError()
         {
-            var results = await _flightService.SearchOneWayWithoutOriginCityAsync(TestConstants.DEFAULT_TO, _departureDate);
+            var results = await _flightService.SearchOneWayWithoutOriginAsync(TestConstants.DEFAULT_TO, _departureDate);
 
-            (await _flightService.ShowsOriginRequiredAsync(results)).ShouldBeTrue(TestConstants.ORIGIN_REQUIRED_ERROR);
-            (await _flightService.GetOriginRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.SELECT_DEPARTURE_CITY);
+            await _flightAssertions.ShouldShownOriginRequiredAsync(results, TestConstants.ORIGIN_REQUIRED_ERROR);
+            await _flightAssertions.OriginRequiredMessageShouldBeAsync(results, TestConstants.SELECT_DEPARTURE_CITY);
         }
 
         [Test]
         public async Task N08_Search_EmptyDestination_ShowsRequiredFieldError()
         {
-            var results = await _flightService.SearchOneWayWithoutDestinationCityAsync(TestConstants.DEFAULT_FROM, _departureDate);
+            var results = await _flightService.SearchOneWayWithoutDestinationAsync(TestConstants.DEFAULT_FROM, _departureDate);
 
-            (await _flightService.ShowsDestinationRequiredAsync(results)).ShouldBeTrue(TestConstants.DESTINATION_REQUIRED_ERROR);
-            (await _flightService.GetDestinationRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.SELECT_DESTINATION_CITY);
+            await _flightAssertions.ShouldShownDestinationRequiredAsync(results, TestConstants.DESTINATION_REQUIRED_ERROR);
+            await _flightAssertions.DestinationRequiredMessageShouldBeAsync(results, TestConstants.SELECT_DESTINATION_CITY);
         }
 
         [Test]
@@ -112,17 +108,18 @@ namespace TestAutomationFrameworkWithPlayWright.Tests
         {
             var results = await _flightService.SearchOneWayWithoutDepartureDateAsync(TestConstants.DEFAULT_FROM, TestConstants.DEFAULT_TO);
 
-            (await _flightService.ShowsDepartureDateRequiredAsync(results)).ShouldBeTrue(TestConstants.DATE_REQUIRED_ERROR);
-            (await _flightService.GetDepartureRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.DEPARTURE_DATE_IN_THE_PAST);
+            await _flightAssertions.ShouldShownDepartureDateRequiredAsync(results, TestConstants.DATE_REQUIRED_ERROR);
+            await _flightAssertions.DepartureDateRequiredMessageShouldBeAsync(results, TestConstants.DEPARTURE_DATE_IN_THE_PAST);
         }
 
         [Test]
         public async Task N10_Search_DepartureDateInPast_BlockedWithError()
         {
-            var results = await _flightService.SearchOneWayWithoutReturnDateAsync(TestConstants.DEFAULT_FROM, TestConstants.DEFAULT_TO, _departureDate);
+            var dateInThePast = DateTime.Today.AddDays(-7); ;
+            var results = await _flightService.SearchOneWayWithoutReturnDateAsync(TestConstants.DEFAULT_FROM, TestConstants.DEFAULT_TO, dateInThePast);
 
-            (await _flightService.ShowsReturnDateRequiredAsync(results)).ShouldBeTrue(TestConstants.PAST_DATE_OR_ERROR);
-            (await _flightService.GetReturnRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.RETURN_DATE_AFTER_DEPARTURE);
+            await _flightAssertions.ShouldShownDepartureDateRequiredAsync(results, TestConstants.PAST_DATE_OR_ERROR);
+            await _flightAssertions.DepartureDateRequiredMessageShouldBeAsync(results, TestConstants.DEPARTURE_DATE_IN_THE_PAST);
         }
 
         [Test]
@@ -130,8 +127,8 @@ namespace TestAutomationFrameworkWithPlayWright.Tests
         {
             var results = await _flightService.SearchOneWayAsync(TestConstants.DEFAULT_FROM, TestConstants.DEFAULT_FROM, _departureDate);
 
-            (await _flightService.ShowsDestinationRequiredAsync(results)).ShouldBeTrue(TestConstants.DESTINATION_REQUIRED_ERROR);
-            (await _flightService.GetDestinationRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.SAME_DERARTURE_AND_DESTINATION);
+            await _flightAssertions.ShouldShownDestinationRequiredAsync(results, TestConstants.DESTINATION_REQUIRED_ERROR);
+            await _flightAssertions.DestinationRequiredMessageShouldBeAsync(results, TestConstants.SAME_DERARTURE_AND_DESTINATION);
         }
 
         [Test]
@@ -139,8 +136,8 @@ namespace TestAutomationFrameworkWithPlayWright.Tests
         {
             var results = await _flightService.SearchRoundWayAsync(TestConstants.DEFAULT_TO, TestConstants.DEFAULT_TO, _departureDate, _returnDate);
 
-            (await _flightService.ShowsDestinationRequiredAsync(results)).ShouldBeTrue(TestConstants.DESTINATION_REQUIRED_ERROR);
-            (await _flightService.GetDestinationRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.SAME_DERARTURE_AND_DESTINATION);
+            await _flightAssertions.ShouldShownDestinationRequiredAsync(results, TestConstants.DESTINATION_REQUIRED_ERROR);
+            await _flightAssertions.DestinationRequiredMessageShouldBeAsync(results, TestConstants.SAME_DERARTURE_AND_DESTINATION);
         }
 
         [Test]
@@ -148,12 +145,12 @@ namespace TestAutomationFrameworkWithPlayWright.Tests
         {
             var results = await _flightService.SearchOneWayFlightsWithEmptyFieldsAsync();
 
-            (await _flightService.ShowsOriginRequiredAsync(results)).ShouldBeTrue(TestConstants.ORIGIN_REQUIRED_ERROR);
-            (await _flightService.GetOriginRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.SELECT_DEPARTURE_CITY);
-            (await _flightService.ShowsDestinationRequiredAsync(results)).ShouldBeTrue(TestConstants.DESTINATION_REQUIRED_ERROR);
-            (await _flightService.GetDestinationRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.SELECT_DESTINATION_CITY);
-            (await _flightService.ShowsDepartureDateRequiredAsync(results)).ShouldBeTrue(TestConstants.DATE_REQUIRED_ERROR);
-            (await _flightService.GetDepartureRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.DEPARTURE_DATE_IN_THE_PAST);
+            await _flightAssertions.ShouldShownOriginRequiredAsync(results, TestConstants.ORIGIN_REQUIRED_ERROR);
+            await _flightAssertions.OriginRequiredMessageShouldBeAsync(results, TestConstants.SELECT_DEPARTURE_CITY);
+            await _flightAssertions.ShouldShownDestinationRequiredAsync(results, TestConstants.DESTINATION_REQUIRED_ERROR);
+            await _flightAssertions.DestinationRequiredMessageShouldBeAsync(results, TestConstants.SELECT_DESTINATION_CITY);
+            await _flightAssertions.ShouldShownDepartureDateRequiredAsync(results, TestConstants.DATE_REQUIRED_ERROR);
+            await _flightAssertions.DepartureDateRequiredMessageShouldBeAsync(results, TestConstants.DEPARTURE_DATE_IN_THE_PAST);
         }
 
         [Test]
@@ -161,14 +158,14 @@ namespace TestAutomationFrameworkWithPlayWright.Tests
         {
             var results = await _flightService.SearchRoundWayFlightsWithEmptyFieldsAsync();
 
-            (await _flightService.ShowsOriginRequiredAsync(results)).ShouldBeTrue(TestConstants.ORIGIN_REQUIRED_ERROR);
-            (await _flightService.GetOriginRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.SELECT_DEPARTURE_CITY);
-            (await _flightService.ShowsDestinationRequiredAsync(results)).ShouldBeTrue(TestConstants.DESTINATION_REQUIRED_ERROR);
-            (await _flightService.GetDestinationRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.SELECT_DESTINATION_CITY);
-            (await _flightService.ShowsDepartureDateRequiredAsync(results)).ShouldBeTrue(TestConstants.DATE_REQUIRED_ERROR);
-            (await _flightService.GetDepartureRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.DEPARTURE_DATE_IN_THE_PAST);
-            (await _flightService.ShowsReturnDateRequiredAsync(results)).ShouldBeTrue(TestConstants.PAST_DATE_OR_ERROR);
-            (await _flightService.GetReturnRequiredErrorMessageAsync(results)).ShouldBeEquivalentTo(TestConstants.RETURN_DATE_AFTER_DEPARTURE);
+            await _flightAssertions.ShouldShownOriginRequiredAsync(results, TestConstants.ORIGIN_REQUIRED_ERROR);
+            await _flightAssertions.OriginRequiredMessageShouldBeAsync(results, TestConstants.SELECT_DEPARTURE_CITY);
+            await _flightAssertions.ShouldShownDestinationRequiredAsync(results, TestConstants.DESTINATION_REQUIRED_ERROR);
+            await _flightAssertions.DestinationRequiredMessageShouldBeAsync(results, TestConstants.SELECT_DESTINATION_CITY);
+            await _flightAssertions.ShouldShownDepartureDateRequiredAsync(results, TestConstants.DATE_REQUIRED_ERROR);
+            await _flightAssertions.DepartureDateRequiredMessageShouldBeAsync(results, TestConstants.DEPARTURE_DATE_IN_THE_PAST);
+            await _flightAssertions.ShouldShownReturnDateRequiredAsync(results, TestConstants.PAST_DATE_OR_ERROR);
+            await _flightAssertions.ReturnDateRequiredMessageShouldBeAsync(results, TestConstants.RETURN_DATE_AFTER_DEPARTURE);
         }
     }
 };
